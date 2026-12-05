@@ -1,0 +1,50 @@
+@baseUrl = http://localhost:8080
+
+### Application information
+GET {{baseUrl}}/api/info
+
+### List customers
+GET {{baseUrl}}/api/customers
+
+### Create a customer and store the returned ID
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Reed"
+}
+
+> {%
+  client.test("Customer created", () => client.assert(response.status === 201));
+  client.global.set("customerId", response.body.id);
+%}
+
+### Get the new customer
+GET {{baseUrl}}/api/customers/{{customerId}}
+
+### Update the customer
+PUT {{baseUrl}}/api/customers/{{customerId}}
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Morgan"
+}
+
+### Filter by name
+GET {{baseUrl}}/api/customers?name=John
+
+### Missing required field returns 400
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "John"
+}
+
+### Delete the customer
+DELETE {{baseUrl}}/api/customers/{{customerId}}
+
+### The deleted customer returns 404
+GET {{baseUrl}}/api/customers/{{customerId}}
